@@ -1,0 +1,38 @@
+name: Feature
+description: 新機能の追加や新しい学習テーマの導入
+title: "[Feature] "
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: 目的
+      placeholder: 年度を指定して「今年の漢字」のランキングを取得する。
+    validations:
+      required: true
+  - type: textarea
+    id: background
+    attributes:
+      label: 背景
+      placeholder: 年度別の表を使ってScrapyのデータ抽出とCSV出力を学びたい。
+  - type: textarea
+    id: requirements
+    attributes:
+      label: 要件
+      placeholder: |
+        - 年度をリストで受け取る。
+        - 各年の1〜20位の漢字、票数、得票率をCSVに出力する。
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 完了条件
+      placeholder: |
+        - [ ] 2024年の出力が20件あり、1位が「金」、12,148票、5.47%となる。
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: 参考資料
+      placeholder: 取得元のURLや関連するNotionのページ
