@@ -1,0 +1,36 @@
+name: Bug
+description: 既存の要件を満たしていない箇所や誤った動作の修正
+title: "[Bug] "
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 問題
+      placeholder: 要件に含まれる得票率の列がCSVに存在しない。
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期待する状態
+      placeholder: 各順位の得票率が公式ページの表記と一致する。
+    validations:
+      required: true
+  - type: textarea
+    id: findings
+    attributes:
+      label: 原因・調査結果（任意）
+      description: 確認できた事実と推測を区別して記載する。
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: 再現手順（任意）
+      description: 再現できる場合は入力値や実行コマンドを記載する。
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 完了条件
+      placeholder: |
+        - [ ] 2024年のCSVに得票率の列があり、1位の値が5.47%に相当する。
+    validations:
+      required: true
