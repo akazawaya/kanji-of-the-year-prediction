@@ -1,6 +1,18 @@
 # kanji-of-the-year-prediction
 
-その年のニュース見出しから「今年の漢字」の上位20字を予測し、実際の投票ランキングとどの程度一致するかを検証する個人学習プロジェクト。
+その年のニュース見出しから「今年の漢字」の上位20字を予測し、公式の投票結果と比較する個人学習プロジェクト。
+
+## 主な作業領域
+
+進捗管理用の親Issueは次の3件に固定する。新規作業は目的に応じていずれかのサブIssueにする。
+
+| 親Issue | 対象となる作業 |
+| --- | --- |
+| [#11 ワークフロー・文書の整備](https://github.com/akazawaya/kanji-of-the-year-prediction/issues/11) | Issue・PRの運用、開発支援ツール、AGENTS.mdやREADME.mdの共通手順を整備する |
+| [#12 スクレイピング・RDB構築](https://github.com/akazawaya/kanji-of-the-year-prediction/issues/12) | Scrapyで見出し・漢字の意味・投票結果を収集し、テーブルを設計して保存する |
+| [#13 深層学習・推論](https://github.com/akazawaya/kanji-of-the-year-prediction/issues/13) | SBERTで見出しと漢字の意味をベクトル化し、予測上位20字を公式結果と照合する |
+
+例えば、READMEに開発手順を追記するTaskは #11、予測精度の評価手順を追記するTaskは #13 に紐づける。親Issueごとに常設ブランチは作らない。[起票と並行作業のルール](AGENTS.md#起票時の判断とサブissueの登録)
 
 ## データ収集（`scraping/`）
 
