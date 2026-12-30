@@ -28,7 +28,7 @@ Scrapyでニュース、漢字の情報、投票結果を収集する。初回�
 - **期間** — 各年の1月1日から公式発表日の前日までを対象とする。日付は日本時間で扱い、年ごとに実際の発表日を使う。
 - **情報漏洩の防止** — 予測対象年の「今年の漢字」の選定や結果を直接扱う記事は除外する。
 - **重複** — 同じ記事IDの二重取得は除く。同じ出来事を伝える別の記事は、繰り返し報道されるほど印象に残るという仮説に基づき残す。
-- **ジャンル** — 初回は全ジャンルを対象とし、取得できる場合は掲載時の分類を保存する。ジャンル別の分析前に、分類の経年変化を確認する。
+- **ジャンル** — 初回は全ジャンルを対象とし、取得時の分類をそのまま保存する。分類が欠けた記事も残し、初回の予測にはジャンルを使わない。
 
 ### 候補漢字と説明変数
 
@@ -38,17 +38,44 @@ Scrapyでニュース、漢字の情報、投票結果を収集する。初回�
 
 漢字の区分は時代によって変わる。例えば[2003年の1位「虎」](https://www.kanken.or.jp/kotoshinokanji/former/2003.html)は[2010年の常用漢字表改定で追加](https://www.mext.go.jp/b_menu/hakusho/nc/__icsFiles/afieldfile/2010/12/08/1299787_05_1.pdf#page=10)された。過去の得票傾向を分析するときは、どの時点の区分を使ったか記録する。
 
-### テーブル構成案
+## RDB設計案
 
-初回の検証には次の5表を使う。CSVに出力する場合も、1表につき1ファイルとし、日付は日本時間の `YYYY-MM-DD` で記録する。
+初回の検証には次の5表を使う。型は設計上の案で、DB製品は未定。CSVに出力する場合も1表につき1ファイルとし、日付は日本時間の `YYYY-MM-DD` で記録する。
 
-| テーブル | 1行の単位（主キー） | 保存する項目 |
+| テーブル | 1行の単位 | 主キー | 外部キー |
+| --- | --- | --- | --- |
+| `news_articles` | ライブドアニュースの1記事 | `article_id` | なし |
+| `kanji` | 漢字1字 | `kanji` | なし |
+| `kanji_meanings` | 漢字の1語義 | `(kanji, sense_no)` | `kanji` → `kanji.kanji` |
+| `voting_events` | 1年の投票 | `year` | なし |
+| `kanji_results` | ある年に入賞した1字 | `(year, kanji)` | `year` → `voting_events.year`、`kanji` → `kanji.kanji` |
+
+### ニュース記事（`news_articles`）
+
+| カラム | 型 | NULL許容 | 内容 |
+| --- | --- | --- | --- |
+| `article_id` | INTEGER | 不可 | 記事URLに含まれる記事ID（主キー） |
+| `title` | TEXT | 不可 | 見出し |
+| `published_at` | DATE | 不可 | 掲載日 |
+| `article_url` | TEXT | 不可 | 記事URL |
+| `is_result_news` | BOOLEAN | 不可 | その年の「今年の漢字」の選定・結果を直接扱うか。該当記事は予測から除く |
+| `category_id` | INTEGER | 可 | 取得時のカテゴリID |
+| `category_name` | TEXT | 可 | 数値カテゴリに対応する名称の原表記 |
+| `category_group` | TEXT | 可 | 大分類の原表記 |
+| `collected_at` | TIMESTAMP | 不可 | 記事情報の取得日時（日本時間） |
+
+複数の一覧に同じ記事があっても、記事IDごとに1行だけ保存する。異なる記事で同じIDが見つかった場合は上書きせず、主キーの前提を再検討する。
+
+[2005年の一覧](https://web.archive.org/web/20050602011546id_/http://news.livedoor.com:80/)の「モバイル」と[現在の「ガジェット」](https://news.livedoor.com/article/category/29/)はどちらも番号が29だ。取得時の分類が掲載当時と同じとは限らないため、`category_id` に一意制約や外部キー制約を設けない。分類名が取れない場合は `NULL` とし、ジャンル別に分析するときに原表記を残したまま共通分類に対応付ける。
+
+### 漢字・投票のカラム案
+
+| テーブル | カラムと型 | 内容 |
 | --- | --- | --- |
-| `news_articles` | 記事ID | 見出し、掲載日、掲載時のジャンル、記事URL、選定・結果に関する記事かどうか |
-| `kanji` | 漢字 | JIS水準、常用漢字・教育漢字の区分、漢検級、画数、区分の基準日、辞書URL |
-| `kanji_meanings` | 漢字、語義番号 | 意味の説明文 |
-| `voting_events` | 対象年 | 募集締切日、発表日、総応募数、公式ページURL |
-| `kanji_results` | 対象年、漢字 | 公式順位、票数、公表得票率（%） |
+| `kanji` | `kanji TEXT`、`jis_level INTEGER`、`is_joyo BOOLEAN`、`is_education BOOLEAN`、`kanken_grade TEXT`、`stroke_count INTEGER`、`classification_date DATE`、`dictionary_url TEXT` | 漢字、JIS水準、常用・教育漢字の区分、漢検級、画数、区分の基準日、辞書URL |
+| `kanji_meanings` | `kanji TEXT`、`sense_no INTEGER`、`meaning TEXT` | 漢字、字ごとの語義番号、意味の説明文 |
+| `voting_events` | `year INTEGER`、`deadline DATE`、`announced_on DATE`、`total_votes INTEGER`、`source_url TEXT` | 対象年、募集締切日、発表日、総応募数、公式ページURL |
+| `kanji_results` | `year INTEGER`、`kanji TEXT`、`rank INTEGER`、`votes INTEGER`、`published_vote_pct DECIMAL` | 対象年、漢字、公式順位、票数、公表得票率（%） |
 
 **年ごとの情報と漢字ごとの結果を分ける理由**
 
