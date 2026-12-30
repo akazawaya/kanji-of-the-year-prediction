@@ -29,6 +29,7 @@
   - Feature：feature/{issue番号}-{概要}
   - Task：task/{issue番号}-{概要}
   - Bug：fix/{issue番号}-{概要}
+- PRがマージされた後、ブランチは削除する。
 
 ## ドキュメント管理
 
