@@ -30,6 +30,37 @@ Scrapyでニュース、漢字の情報、投票結果を収集する。初回�
 - **重複** — 正規化した記事URLが同じものは1件にまとめる。同じ出来事を伝える別の記事は、繰り返し報道されるほど印象に残るという仮説に基づき残す。
 - **ジャンル** — 初回は全ジャンルを対象とし、取得時の分類をそのまま保存する。分類が欠けた記事も残し、初回の予測にはジャンルを使わない。
 
+#### 掲載日の取得元
+
+一覧に掲載日時があれば、その日付を使う。日時がない場合や値を読み取れない場合は、記事ページの `time[itemprop="datePublished"]` や構造化データの `datePublished` を確認する。どちらでも日付が分からない記事は保存を保留し、ほかの記事の収集を続ける。
+
+2027年1月1日17時31分（日本時間）に、次の各カテゴリの1・2ページ目のHTMLを取得した。表は各ページの一覧20件のうち、掲載日時を示す `time.articleListDate[datetime]` があった件数。過去の全ページや今後の表示については未確認。
+
+| カテゴリ | 1ページ目 | 2ページ目 |
+| --- | ---: | ---: |
+| ファッション（801） | [0 / 20](https://news.livedoor.com/article/category/801/) | [0 / 20](https://news.livedoor.com/article/category/801/?p=2) |
+| ライフスタイル（802） | [0 / 20](https://news.livedoor.com/article/category/802/) | [0 / 20](https://news.livedoor.com/article/category/802/?p=2) |
+| 恋愛（805） | [0 / 20](https://news.livedoor.com/article/category/805/) | [0 / 20](https://news.livedoor.com/article/category/805/?p=2) |
+| 社会（4、比較用） | [20 / 20](https://news.livedoor.com/article/category/4/) | [20 / 20](https://news.livedoor.com/article/category/4/?p=2) |
+
+上の3カテゴリでは、計120件すべてで `.articleListBody` の子要素は見出しと配信元だけだった。同日17時22〜23分に保存した各一覧の先頭記事では、記事ページでそれぞれ[ファッションは15時30分](https://news.livedoor.com/article/detail/33200857/)、[ライフスタイルは16時35分](https://news.livedoor.com/article/detail/33201064/)、[恋愛は15時00分](https://news.livedoor.com/article/detail/30303031/)の掲載日時を確認できた。
+
+<details>
+<summary>現在の一覧で件数を再確認する方法</summary>
+
+表のリンクを開き、ブラウザの開発者ツールのコンソールで次を実行する。一覧は更新されるため、確認時と掲載記事が異なる場合がある。
+
+```js
+const items = [...document.querySelectorAll("ul.articleList > li:has(.articleListBody)")];
+console.log({
+  一覧件数: items.length,
+  掲載日時あり: items.filter(item => item.querySelector("time.articleListDate[datetime]")).length,
+  先頭記事URL: items[0]?.querySelector("a")?.href
+});
+```
+
+</details>
+
 ### 候補漢字と説明変数
 
 [漢字ペディア](https://www.kanjipedia.jp/)から各字の意味を収集する。画数や学校で習う漢字かどうかが得票に関係するかは、初回の結果と比較して検証する。
