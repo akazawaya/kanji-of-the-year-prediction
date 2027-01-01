@@ -61,6 +61,12 @@ console.log({
 
 </details>
 
+#### 指定した開始年まで遡れないカテゴリ
+
+2027年1月1日に[グラビア（217）の一覧](https://news.livedoor.com/article/category/217/)を確認したところ、掲載されていたのは[2013年11月29日の記事](https://news.livedoor.com/article/detail/8297738/)1件だけで、次ページへのリンクもなかった。
+
+「カテゴリ 217 の一覧は 2013 で終了」という警告は、この一覧から指定した開始年（2005年）まで遡れなかったことを示す。ほかのカテゴリの収集は続ける。この一覧で取得できなかった期間に記事が存在したかどうかは未確認。
+
 ### 候補漢字と説明変数
 
 [漢字ペディア](https://www.kanjipedia.jp/)から各字の意味を収集する。画数や学校で習う漢字かどうかが得票に関係するかは、初回の結果と比較して検証する。
@@ -68,6 +74,17 @@ console.log({
 候補集合は[常用漢字2,136字](https://www.bunka.go.jp/seisaku/kokugo_nihongo/kokugo_shisaku/joyokanjihyo_sakuin/pdf/3-1.pdf)と[JIS第1・第2水準漢字6,355字](https://www.bunka.go.jp/seisaku/bunkashingikai/kokugo/kokugo/kokugo_22/gijiyoshi.html)の2案。辞書から意味を取得できた割合、過去の上位字を含む割合、処理時間を比較して決める。
 
 漢字の区分は時代によって変わる。例えば[2003年の1位「虎」](https://www.kanken.or.jp/kotoshinokanji/former/2003.html)は[2010年の常用漢字表改定で追加](https://www.mext.go.jp/b_menu/hakusho/nc/__icsFiles/afieldfile/2010/12/08/1299787_05_1.pdf#page=10)された。過去の得票傾向を分析するときは、どの時点の区分を使ったか記録する。
+
+#### 公式順位表と漢字ペディアで字体が異なる場合
+
+2005〜2026年の公式順位表に載った延べ440字を、辞書URLを使って漢字ペディアの総画数索引と照合した。表記が異なったのは、[2007年](https://www.kanken.or.jp/kotoshinokanji/former/2007.html)と[2014年](https://www.kanken.or.jp/kotoshinokanji/former/2014.html)の3位「嘘」の2件。どちらも[漢字ペディアの「噓」](https://www.kanjipedia.jp/kanji/0001445000)にリンクしており、同ページの異体字欄に「嘘」が載っている。
+
+| 表記 | Unicode | 総画数 | JIS水準 |
+| --- | --- | ---: | --- |
+| 嘘（公式順位表） | `U+5618` | [14](https://kanji.sljfaq.org/k/u5618.html) | 第1水準 |
+| [噓（辞書の見出し）](https://www.kanjipedia.jp/kanji/0001445000) | `U+5653` | 15 | 第3水準 |
+
+`kanji_characters.kanji` には公式表記の「嘘」を保存し、画数とJIS水準も「嘘」の値を使う。意味と読みはリンク先の「噓」から取得する。この組み合わせに限り、取得時にも異体字欄に「嘘」があることを確認する。確認できない場合や別の表記不一致がある場合は、該当字と、その字を含む年の順位表の登録を保留する。
 
 ## DBの命名規則
 
